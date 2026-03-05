@@ -2,8 +2,10 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sistema de Enfoque Estudiantil - Bug Fixed</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Mi Agenda Estudiantil</title>
+    <link rel="icon" href="https://cdn-icons-png.flaticon.com/512/3413/3413535.png">
+    <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/3413/3413535.png">
     <style>
         :root {
             --bg: #0b0f1a;
@@ -16,158 +18,167 @@
             --danger: #ef4444;
         }
 
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
         body {
             font-family: 'Segoe UI', system-ui, sans-serif;
             background-color: var(--bg);
             color: var(--text);
+            margin: 0;
+            padding: 10px;
             display: flex;
             flex-direction: column;
             align-items: center;
-            padding: 20px;
         }
 
         .container {
             width: 100%;
-            max-width: 1100px;
+            max-width: 600px; /* Optimizado para ancho de móvil */
             background: var(--card);
-            padding: 25px;
-            border-radius: 15px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-            margin-bottom: 25px;
+            padding: 15px;
+            border-radius: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.4);
         }
 
-        h1, h2 { text-align: center; margin-top: 0; }
-        h2 { color: var(--accent); font-size: 1.4rem; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+        h1 { font-size: 1.4rem; text-align: center; margin-bottom: 20px; color: var(--accent); }
+        h2 { font-size: 1.1rem; margin-bottom: 15px; text-align: center; }
 
+        /* Dashboard compacto */
         .dashboard {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
-            gap: 15px;
-            margin-bottom: 25px;
+            gap: 8px;
+            margin-bottom: 20px;
         }
 
         .stat-card {
-            background: rgba(15, 23, 42, 0.4);
-            padding: 15px;
+            background: rgba(15, 23, 42, 0.6);
+            padding: 10px 5px;
             border-radius: 12px;
             text-align: center;
             border: 1px solid var(--border);
         }
 
-        .stat-card p { margin: 10px 0 0; font-size: 1.8rem; font-weight: 800; color: var(--success); }
+        .stat-card h3 { font-size: 0.55rem; margin: 0; text-transform: uppercase; opacity: 0.8; }
+        .stat-card p { margin: 5px 0 0; font-size: 1.1rem; font-weight: bold; color: var(--success); }
 
-        .controls, .config-bar {
+        /* Controles móviles */
+        .controls {
             display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background: #1e293b;
-            padding: 12px;
-            border-radius: 10px;
-            margin-bottom: 15px;
             gap: 10px;
-            flex-wrap: wrap;
+            margin-bottom: 15px;
+            align-items: center;
+            justify-content: space-between;
         }
 
-        table { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
-        th, td { border: 1px solid var(--border); padding: 8px; text-align: center; }
-        
-        input, select, button {
+        .btn {
             background: #2d3748;
             color: white;
             border: 1px solid var(--border);
-            padding: 8px 12px;
-            border-radius: 6px;
+            padding: 12px;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            flex: 1;
+            text-align: center;
         }
 
-        button { cursor: pointer; font-weight: bold; border-color: var(--accent); }
-        button:hover { background: var(--accent); color: var(--bg); }
+        .btn-add { background: var(--accent); color: var(--bg); border: none; width: 100%; margin-top: 10px; }
 
-        .materia-container {
-            border: 2px solid var(--materia-color);
+        select {
+            width: 100%;
+            padding: 12px;
+            background: #2d3748;
+            color: white;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            margin-bottom: 15px;
+            font-size: 1rem;
+        }
+
+        /* TABLAS CON SCROLL LATERAL */
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+            border-radius: 10px;
+            background: rgba(0,0,0,0.2);
+            -webkit-overflow-scrolling: touch;
+        }
+
+        table { width: 100%; border-collapse: collapse; min-width: 400px; }
+        th, td { border: 1px solid var(--border); padding: 12px 8px; text-align: center; }
+        th { background: #0f172a; font-size: 0.75rem; }
+
+        input[type="checkbox"] {
+            width: 28px;
+            height: 28px;
+            accent-color: var(--success);
+        }
+
+        /* Materias */
+        .materia-card {
+            border-left: 5px solid var(--mcolor);
+            background: #1e293b;
             border-radius: 12px;
-            margin-bottom: 20px;
-            overflow: hidden;
-            background: rgba(30, 41, 59, 0.5);
+            margin-bottom: 15px;
+            padding: 10px;
         }
 
         .materia-header {
-            background: var(--materia-color);
-            padding: 12px 20px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            color: #000;
-        }
-
-        .materia-header strong { font-size: 1.1rem; text-transform: uppercase; }
-
-        .materia-content { padding: 15px; background: #161b2b; }
-
-        .materia-content th {
-            background: var(--materia-color);
-            color: #000;
-            font-size: 0.75rem;
+            margin-bottom: 10px;
         }
 
         .status-pill {
-            padding: 3px 8px;
-            border-radius: 15px;
-            font-size: 0.7rem;
+            padding: 4px 8px;
+            border-radius: 10px;
+            font-size: 0.65rem;
             font-weight: bold;
-            color: white;
-            display: inline-block;
         }
-        .bg-red { background: var(--danger); }
-        .bg-yellow { background: var(--warning); }
-        .bg-green { background: var(--success); }
-        .bg-gray { background: #475569; }
-
-        .input-color { padding: 0; width: 30px; height: 30px; border: none; cursor: pointer; background: none; }
     </style>
 </head>
 <body>
 
 <div class="container">
-    <h1>🎯 Sistema de Enfoque Estudiantil</h1>
+    <h1>🎯 Mi Enfoque</h1>
 
     <div class="dashboard">
-        <div class="stat-card"><h3>Semanal</h3><p id="avgWeek">0%</p></div>
-        <div class="stat-card"><h3>Mensual</h3><p id="avgMonth">0%</p></div>
-        <div class="stat-card"><h3>Anual Real</h3><p id="avgYear">0%</p></div>
+        <div class="stat-card"><h3>Semana</h3><p id="avgWeek">0%</p></div>
+        <div class="stat-card"><h3>Mes</h3><p id="avgMonth">0%</p></div>
+        <div class="stat-card"><h3>Anual</h3><p id="avgYear">0%</p></div>
     </div>
     
     <div class="controls">
-        <button onclick="changeMonth(-1)">◀</button>
-        <h3 id="currentMonthYear" style="margin:0"></h3>
-        <button onclick="changeMonth(1)">▶</button>
-        <select id="weekSelector" onchange="renderAll()">
-            <option value="1">Semana 1</option><option value="2">Semana 2</option>
-            <option value="3">Semana 3</option><option value="4">Semana 4</option><option value="5">Semana 5</option>
-        </select>
+        <button class="btn" onclick="changeMonth(-1)">◀</button>
+        <span id="currentMonthYear" style="font-weight:bold; min-width: 100px; text-align: center;"></span>
+        <button class="btn" onclick="changeMonth(1)">▶</button>
     </div>
 
-    <table id="habitTable">
-        <thead><tr id="headerDays"></tr></thead>
-        <tbody id="habitBody"></tbody>
-    </table>
-    <button onclick="addHabit()">+ Nuevo Hábito</button>
+    <select id="weekSelector" onchange="renderAll()">
+        <option value="1">Semana 1</option>
+        <option value="2">Semana 2</option>
+        <option value="3">Semana 3</option>
+        <option value="4">Semana 4</option>
+        <option value="5">Semana 5</option>
+    </select>
+
+    <div class="table-responsive">
+        <table id="habitTable">
+            <thead><tr id="headerDays"></tr></thead>
+            <tbody id="habitBody"></tbody>
+        </table>
+    </div>
+    <button class="btn btn-add" onclick="addHabit()">+ Nuevo Hábito</button>
 </div>
 
 <div class="container">
-    <h2>📚 Materias y Exámenes</h2>
-    
-    <div class="config-bar">
-        <div>
-            <label>Aprobado:</label>
-            <input type="number" id="passGrade" step="0.1" value="6.5" onchange="renderAll()" style="width: 60px;">
-        </div>
-        <div style="display:flex; gap:5px;">
-            <input type="text" id="newMateriaName" placeholder="Nueva Materia (Ej: Arte)">
-            <button onclick="addMateria()" style="background: var(--success); border:none; color:white">Crear Materia</button>
-        </div>
-    </div>
-
-    <div id="materiasList"></div>
+    <h2>📚 Materias</h2>
+    <input type="text" id="newMateriaName" placeholder="Nombre materia..." style="width:70%; padding:12px; border-radius:10px; border:none;">
+    <button class="btn" onclick="addMateria()" style="width:25%; padding:12px;">+</button>
+    <div id="materiasList" style="margin-top:20px;"></div>
 </div>
 
 <script>
@@ -177,7 +188,7 @@
     let materias = JSON.parse(localStorage.getItem('materiasData')) || [];
 
     const months = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
-    const daysName = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
+    const daysName = ["Do", "Lu", "Ma", "Mi", "Ju", "Vi", "Sá"];
 
     function renderAll() {
         renderHabits();
@@ -185,38 +196,36 @@
         save();
     }
 
-    // --- HÁBITOS ---
     function renderHabits() {
         const month = currentDate.getMonth(); const year = currentDate.getFullYear();
         const week = parseInt(document.getElementById('weekSelector').value);
         let daysInMonth = new Date(year, month + 1, 0).getDate();
-        document.getElementById('currentMonthYear').innerText = `${months[month]} ${year}`;
+        document.getElementById('currentMonthYear').innerText = `${months[month]}`;
+        
         const header = document.getElementById('headerDays');
-        header.innerHTML = `<th>Hábitos</th>`;
+        header.innerHTML = `<th>Hábito</th>`;
         let startDay = (week - 1) * 7 + 1;
+        
         for (let i = 0; i < 7; i++) {
             let dNum = startDay + i;
             if (dNum <= daysInMonth) {
                 let dName = daysName[new Date(year, month, dNum).getDay()];
-                header.innerHTML += `<th><span style="font-size:0.6rem;display:block;opacity:0.6">${dName}</span>${dNum}</th>`;
+                header.innerHTML += `<th>${dName}<br>${dNum}</th>`;
             } else { header.innerHTML += `<th>-</th>`; }
         }
-        header.innerHTML += `<th>%</th>`;
+
         const body = document.getElementById('habitBody');
         body.innerHTML = "";
         habits.forEach(h => {
-            let row = `<tr><td>${h}</td>`;
-            let done = 0, total = 0;
+            let row = `<tr><td style="text-align:left; font-size:0.8rem; font-weight:bold;">${h}</td>`;
             for (let i = 0; i < 7; i++) {
                 let d = startDay + i;
                 if (d <= daysInMonth) {
                     let id = `${h}-${d}-${month}-${year}`;
                     row += `<td><input type="checkbox" ${db[id] ? "checked" : ""} onchange="toggleHabit('${id}', this)"></td>`;
-                    if (db[id]) done++; total++;
                 } else { row += `<td></td>`; }
             }
-            row += `<td>${total > 0 ? Math.round((done/total)*100) : 0}%</td></tr>`;
-            body.innerHTML += row;
+            body.innerHTML += row + `</tr>`;
         });
         calculateStats();
     }
@@ -236,103 +245,53 @@
         document.getElementById('avgYear').innerText = yTotal > 0 ? Math.round((yCheck/yTotal)*100) + "%" : "0%";
     }
 
-    // --- MATERIAS ---
     function addMateria() {
-        const nameInput = document.getElementById('newMateriaName');
-        const name = nameInput.value.trim();
+        const name = document.getElementById('newMateriaName').value;
         if(!name) return;
-        
-        // Generar color hexadecimal aleatorio directamente
-        const randomColor = '#' + Math.floor(Math.random()*16777215).toString(16).padStart(6, '0');
-        
-        materias.push({ name: name, color: randomColor, items: [] });
-        nameInput.value = "";
+        const color = '#' + Math.floor(Math.random()*16777215).toString(16).padStart(6, '0');
+        materias.push({ name: name, color: color, items: [] });
+        document.getElementById('newMateriaName').value = "";
         renderAll();
     }
 
     function renderMaterias() {
         const container = document.getElementById('materiasList');
         container.innerHTML = "";
-        const corte = parseFloat(document.getElementById('passGrade').value) || 6.5;
-
         materias.forEach((m, mIndex) => {
             let html = `
-                <div class="materia-container" style="--materia-color: ${m.color}">
+                <div class="materia-card" style="--mcolor: ${m.color}">
                     <div class="materia-header">
-                        <strong>${m.name}</strong>
-                        <div style="display: flex; gap: 10px; align-items: center;">
-                            <input type="color" class="input-color" value="${m.color}" onchange="updateMateriaColor(${mIndex}, this.value)">
-                            <button onclick="addItem(${mIndex})" style="background:#fff; color:#000; border:none; padding: 4px 10px;">+ Examen</button>
-                            <button onclick="deleteMateria(${mIndex})" style="background:rgba(0,0,0,0.2); color:#000; border:none; padding: 4px 10px;">X</button>
-                        </div>
+                        <strong style="color:${m.color}">${m.name}</strong>
+                        <button class="btn" onclick="addItem(${mIndex})" style="padding:5px 10px; font-size:0.7rem;">+ Examen</button>
                     </div>
-                    <div class="materia-content">
+                    <div class="table-responsive">
                         <table>
-                            <thead>
-                                <tr>
-                                    <th>Evaluación</th>
-                                    <th>Fecha</th>
-                                    <th>Estado</th>
-                                    <th>Nota</th>
-                                    <th></th>
-                                </tr>
-                            </thead>
+                            <thead><tr><th>Tarea</th><th>Fecha</th><th>Nota</th></tr></thead>
                             <tbody>`;
-            
             m.items.forEach((item, iIndex) => {
-                const diff = Math.ceil((new Date(item.date) - new Date().setHours(0,0,0,0)) / (1000*60*60*24));
-                const notaNum = parseFloat(item.score);
-                let statusClass = "bg-green", msg = `Faltan ${diff} d`;
-
-                if (!isNaN(notaNum)) {
-                    if (notaNum >= corte) { statusClass = "bg-green"; msg = "APROBADO"; }
-                    else { statusClass = "bg-red"; msg = "DESAPROBADO"; }
-                } else if (diff < 0) { statusClass = "bg-gray"; msg = "Sin nota"; }
-                else if (diff <= 3) statusClass = "bg-red";
-                else if (diff <= 7) statusClass = "bg-yellow";
-
                 html += `
                     <tr>
-                        <td><input type="text" value="${item.title}" onchange="updateItem(${mIndex}, ${iIndex}, 'title', this.value)" style="width:90%; background:transparent; border:none; color:white;"></td>
-                        <td><input type="date" value="${item.date}" onchange="updateItem(${mIndex}, ${iIndex}, 'date', this.value)"></td>
-                        <td><span class="status-pill ${statusClass}">${msg}</span></td>
-                        <td><input type="number" step="0.1" class="input-nota" style="width:50px" value="${item.score}" oninput="updateItem(${mIndex}, ${iIndex}, 'score', this.value)"></td>
-                        <td><button onclick="deleteItem(${mIndex}, ${iIndex})" style="border:none; color:var(--danger); background:none">X</button></td>
+                        <td><input type="text" value="${item.title}" onchange="updateItem(${mIndex}, ${iIndex}, 'title', this.value)" style="width:80px; background:none; border:none; color:white;"></td>
+                        <td><input type="date" value="${item.date}" onchange="updateItem(${mIndex}, ${iIndex}, 'date', this.value)" style="background:none; border:none; color:white; font-size:0.7rem;"></td>
+                        <td><input type="number" value="${item.score}" oninput="updateItem(${mIndex}, ${iIndex}, 'score', this.value)" style="width:35px; background:none; border:1px solid #444; color:white;"></td>
                     </tr>`;
             });
-
-            html += `</tbody></table></div></div>`;
-            container.innerHTML += html;
+            container.innerHTML += html + `</tbody></table></div>
+            <button onclick="deleteMateria(${mIndex})" style="background:none; border:none; color:var(--danger); font-size:0.7rem; margin-top:10px;">Eliminar Materia</button>
+            </div>`;
         });
     }
 
-    function updateMateriaColor(index, color) {
-        materias[index].color = color;
-        renderAll();
-    }
-
-    function addItem(mIndex) {
-        materias[mIndex].items.push({ title: "Examen", date: new Date().toISOString().split('T')[0], score: "" });
-        renderAll();
-    }
-
-    function updateItem(mIndex, iIndex, field, value) {
-        materias[mIndex].items[iIndex][field] = value;
-        save(); // Solo guardamos, no re-renderizamos todo para no perder el foco del teclado
-    }
-
-    function deleteItem(mIndex, iIndex) { materias[mIndex].items.splice(iIndex, 1); renderAll(); }
-    function deleteMateria(mIndex) { if(confirm("¿Eliminar toda la materia?")) { materias.splice(mIndex, 1); renderAll(); } }
+    function addItem(mIndex) { materias[mIndex].items.push({ title: "Examen", date: new Date().toISOString().split('T')[0], score: "" }); renderAll(); }
+    function updateItem(mIndex, iIndex, field, value) { materias[mIndex].items[iIndex][field] = value; save(); }
+    function deleteMateria(mIndex) { if(confirm("¿Borrar materia?")) { materias.splice(mIndex, 1); renderAll(); } }
     function changeMonth(offset) { currentDate.setMonth(currentDate.getMonth() + offset); renderAll(); }
     function addHabit() { let n = prompt("Hábito:"); if(n){ habits.push(n); renderAll(); } }
-    
     function save() {
         localStorage.setItem('habits', JSON.stringify(habits));
         localStorage.setItem('habitData', JSON.stringify(db));
         localStorage.setItem('materiasData', JSON.stringify(materias));
-        localStorage.setItem('passGradeConfig', document.getElementById('passGrade').value);
     }
-
     renderAll();
 </script>
 </body>
